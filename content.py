@@ -120,6 +120,34 @@ GALLERY_SLOTS = [
 ]
 
 # ---------------------------------------------------------------------------
+# Redes sociales
+# ---------------------------------------------------------------------------
+# Enlaces a los perfiles (variables de entorno o aquí). Los que estén vacíos
+# no se muestran.
+SOCIAL = {
+    "facebook": env("FACEBOOK_URL", ""),
+    "instagram": env("INSTAGRAM_URL", ""),
+    "tiktok": env("TIKTOK_URL", ""),
+    "youtube": env("YOUTUBE_URL", ""),
+}
+
+SOCIAL_LABELS = [
+    ("facebook", "Facebook"),
+    ("instagram", "Instagram"),
+    ("tiktok", "TikTok"),
+    ("youtube", "YouTube"),
+]
+
+# Publicaciones de Instagram para la sección "Novedades" (máximo 6).
+# Copia el enlace de cada publicación: https://www.instagram.com/p/XXXXXXX/
+# También se pueden poner en la variable INSTAGRAM_POSTS separadas por comas.
+SOCIAL_POSTS = [
+    url.strip() for url in env("INSTAGRAM_POSTS", "").split(",") if url.strip()
+] or [
+    # "https://www.instagram.com/p/XXXXXXX/",
+]
+
+# ---------------------------------------------------------------------------
 # Formulario de contacto
 # ---------------------------------------------------------------------------
 RELACIONES = [

@@ -1,28 +1,47 @@
 {# Botón de WhatsApp: lleva el mensaje ya escrito. #}
 {% macro wa_button(label, message="", cls="btn btn-sun") -%}
 <a class="{{ cls }}" href="{{ wa(message) }}">
-  <svg class="icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>
+  {{ wa_icon() }}
   {{ label }}
 </a>
 {%- endmacro %}
 
+{% macro wa_icon(size=22) -%}
+<svg class="icon" viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>
+{%- endmacro %}
+
+{# Íconos de redes sociales (trazos simples, heredan el color del texto). #}
+{% macro social_icon(key, size=22) -%}
+<svg class="icon" viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}" aria-hidden="true" focusable="false">
+  {%- if key == "facebook" -%}
+  <path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.5V11H7v4h3v9h4v-9h3l1-4h-4V8.8c0-.5.3-.8 1-.8z"/>
+  {%- elif key == "instagram" -%}
+  <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/>
+  {%- elif key == "tiktok" -%}
+  <path fill="currentColor" d="M16 3c.4 2.3 1.9 3.8 4 4v3.2c-1.5 0-2.9-.4-4-1.1V15a6 6 0 1 1-6-6v3.3a2.7 2.7 0 1 0 2.7 2.7V3z"/>
+  {%- elif key == "youtube" -%}
+  <path fill="currentColor" fill-rule="evenodd" d="M6 5h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zm4 4v6l5-3z"/>
+  {%- endif -%}
+</svg>
+{%- endmacro %}
+
 {# Foto real si el archivo existe; si no, un marcador claro. #}
-{% macro photo(src, label, shape="rect", eager=false) -%}
+{% macro photo(src, label, shape="rect", eager=false, alt=none) -%}
 {% if src %}
-<img class="photo {{ shape }}" src="{{ url_for('static', filename=src) }}" alt="{{ label }}" {% if not eager %}loading="lazy"{% endif %}>
+<img class="photo {{ shape }}" src="{{ asset(src) }}" alt="{{ label if alt is none else alt }}" {% if not eager %}loading="lazy"{% else %}fetchpriority="high"{% endif %} decoding="async">
 {% else %}
 <div class="photo {{ shape }} placeholder" role="img" aria-label="Foto pendiente: {{ label }}"><span>{{ label }}</span></div>
 {% endif %}
 {%- endmacro %}
 
-{# Lista de servicios: filas separadas por líneas, sin tarjetas. #}
+{# Lista de servicios: filas numeradas separadas por líneas, sin tarjetas. #}
 {% macro service_rows(items) -%}
-<ul class="rows">
+<ol class="rows">
   {% for item in items %}
-  <li class="row">
+  <li class="row" data-reveal>
     <h3>{{ item.title }}</h3>
     <p>{{ item.text|pend }}</p>
   </li>
   {% endfor %}
-</ul>
+</ol>
 {%- endmacro %}

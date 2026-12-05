@@ -12,8 +12,8 @@
 
 <section class="section section-tight">
   <div class="wrap narrow">
-    {% if SITE.app_url %}
-    <a class="btn btn-ink btn-big" href="{{ SITE.app_url }}" target="_blank" rel="noopener">Entrar a Casc WebApp<span class="sr-only"> (se abre en otra pestaña)</span></a>
+    {% if app_url %}
+    <a class="btn btn-ink btn-big" href="{{ app_url }}" target="_blank" rel="noopener">Entrar a Casc WebApp<span class="sr-only"> (se abre en otra pestaña)</span></a>
     {% else %}
     <span class="btn btn-ink btn-big" aria-disabled="true">Entrar a Casc WebApp</span>
     <p class="hint">{{ "[Falta configurar la dirección de la app: variable APP_URL.]"|pend }}</p>

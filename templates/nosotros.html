@@ -17,14 +17,14 @@
     <div class="section-head">
       <h2>Cómo trabajamos</h2>
     </div>
-    <ul class="rows">
+    <ol class="rows">
       {% for value in values %}
-      <li class="row">
+      <li class="row" data-reveal>
         <h3>{{ value.title }}</h3>
         <p>{{ value.text|pend }}</p>
       </li>
       {% endfor %}
-    </ul>
+    </ol>
   </div>
 </section>
 

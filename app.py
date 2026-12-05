@@ -1,8 +1,17 @@
 """Página web de la residencia CASC (Flask)."""
 
 import os
+import re
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
+
+# Carga .env (solo en local) ANTES de importar content, que lee las variables.
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except ImportError:  # pragma: no cover - python-dotenv es opcional
+    pass
 
 from flask import Flask, Response, redirect, render_template, request, url_for
 from markupsafe import Markup, escape
@@ -10,9 +19,10 @@ from markupsafe import Markup, escape
 import content
 
 BASE_DIR = Path(__file__).resolve().parent
-STATIC_IMG = BASE_DIR / "static" / "img"
+STATIC_DIR = BASE_DIR / "static"
+STATIC_IMG = STATIC_DIR / "img"
 GALLERY_DIR = STATIC_IMG / "gallery"
-IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
+IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".avif")
 
 # Mientras DRAFT_MODE esté activo se muestra el aviso de borrador y se pide
 # a los buscadores no indexar la página. Ponlo en 0 al publicar.
@@ -26,8 +36,12 @@ app = Flask(__name__)
 # ---------------------------------------------------------------------------
 # Utilidades
 # ---------------------------------------------------------------------------
+def digits(value):
+    return "".join(ch for ch in value if ch.isdigit())
+
+
 def whatsapp_number():
-    return "".join(ch for ch in content.SITE["whatsapp"] if ch.isdigit())
+    return digits(content.SITE["whatsapp"])
 
 
 def whatsapp_link(message=""):
@@ -41,8 +55,96 @@ def whatsapp_link(message=""):
     return link
 
 
+def format_phone(value):
+    """Número legible: '5216621234567' -> '+52 662 123 4567'."""
+    num = digits(value)
+    if len(num) == 10:
+        return f"{num[:3]} {num[3:6]} {num[6:]}"
+    if len(num) == 12 and num.startswith("52"):
+        return f"+52 {num[2:5]} {num[5:8]} {num[8:]}"
+    if len(num) == 13 and num.startswith("521"):
+        return f"+52 {num[3:6]} {num[6:9]} {num[9:]}"
+    return value.strip()
+
+
+def tel_href(value):
+    """Enlace tel: que funciona al tocarlo en el celular."""
+    num = digits(value)
+    if not num:
+        return None
+    if len(num) == 10:
+        return f"tel:+52{num}"
+    if len(num) == 13 and num.startswith("521"):
+        return f"tel:+52{num[3:]}"
+    return f"tel:+{num}"
+
+
+def normalize_url(value):
+    """Acepta 'miapp.up.railway.app' y la convierte en 'https://...'."""
+    value = value.strip()
+    if not value:
+        return ""
+    if not re.match(r"^https?://", value, re.I):
+        value = "https://" + value
+    parsed = urlparse(value)
+    return value if parsed.netloc else ""
+
+
+def maps_embed(value):
+    """Acepta el src del mapa o el <iframe> completo que da Google Maps."""
+    value = value.strip()
+    match = re.search(r'src="([^"]+)"', value)
+    if match:
+        value = match.group(1)
+    value = value.replace("&amp;", "&")
+    parsed = urlparse(value)
+    if parsed.scheme == "https" and parsed.netloc in {
+        "www.google.com",
+        "maps.google.com",
+    }:
+        return value
+    return ""
+
+
+def instagram_embed(url):
+    """https://www.instagram.com/p/ABC123/ -> URL del iframe de esa publicación."""
+    match = re.search(r"instagram\.com/(?:[\w.]+/)?(p|reel|tv)/([\w-]+)", url)
+    if not match:
+        return None
+    kind, code = match.groups()
+    return f"https://www.instagram.com/{kind}/{code}/embed/"
+
+
+def facebook_timeline(page_url):
+    """Muro de la página de Facebook (se actualiza solo, sin tokens)."""
+    if "facebook.com/" not in page_url:
+        return None
+    return (
+        "https://www.facebook.com/plugins/page.php?href="
+        + quote(page_url, safe="")
+        + "&tabs=timeline&width=500&height=640&small_header=true"
+        "&adapt_container_width=true&hide_cover=false&show_facepile=false"
+    )
+
+
+def social_links():
+    return [
+        {"key": key, "label": label, "url": normalize_url(content.SOCIAL[key])}
+        for key, label in content.SOCIAL_LABELS
+        if content.SOCIAL.get(key)
+    ]
+
+
+def social_feed():
+    posts = [e for e in (instagram_embed(u) for u in content.SOCIAL_POSTS) if e]
+    return {
+        "instagram": posts[:6],
+        "facebook": facebook_timeline(content.SOCIAL.get("facebook", "")),
+    }
+
+
 def find_image(stem):
-    for ext in (".jpg", ".jpeg", ".png", ".webp", ".avif"):
+    for ext in IMAGE_EXT:
         if (STATIC_IMG / f"{stem}{ext}").is_file():
             return f"img/{stem}{ext}"
     return None
@@ -69,6 +171,14 @@ def gallery_images():
     return items
 
 
+def asset(filename):
+    """URL de un archivo estático con versión, para que el navegador no use
+    una copia vieja después de publicar cambios."""
+    path = STATIC_DIR / filename
+    version = int(path.stat().st_mtime) if path.is_file() else 0
+    return url_for("static", filename=filename, v=version)
+
+
 @app.template_filter("pend")
 def pend(value):
     """Resalta los datos pendientes (los que empiezan con '[')."""
@@ -81,16 +191,21 @@ def pend(value):
 @app.context_processor
 def inject_globals():
     site = content.SITE
-    app_url = site["app_url"]
+    app_url = normalize_url(site["app_url"])
+    raw_number = site["phone"] or site["whatsapp"]
     return {
         "SITE": site,
         "NAV": content.NAV,
         "DRAFT_MODE": DRAFT_MODE,
         "wa": whatsapp_link,
+        "asset": asset,
         "has_whatsapp": bool(whatsapp_number()),
+        "app_url": app_url,
         "app_href": app_url or url_for("acceso"),
         "app_external": bool(app_url),
-        "contact_number": site["phone"] or site["whatsapp"] or "[Teléfono o WhatsApp]",
+        "contact_number": format_phone(raw_number) if raw_number else "[Teléfono o WhatsApp]",
+        "contact_tel": tel_href(raw_number) if raw_number else None,
+        "social": social_links(),
     }
 
 
@@ -100,9 +215,16 @@ def security_headers(response):
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault(
         "Content-Security-Policy",
-        "default-src 'self'; img-src 'self' data:; frame-src https://www.google.com; "
+        "default-src 'self'; img-src 'self' data:; "
+        "frame-src https://www.google.com https://maps.google.com "
+        "https://www.facebook.com https://www.instagram.com; "
         "object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
     )
+    if request.path.startswith("/static/"):
+        # Con ?v=... el archivo cambia de URL al cambiar, así que se puede
+        # guardar mucho tiempo; sin versión, solo un día.
+        max_age = 31536000 if request.args.get("v") else 86400
+        response.headers["Cache-Control"] = f"public, max-age={max_age}"
     if DRAFT_MODE:
         response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
     return response
@@ -117,6 +239,8 @@ def home():
         "home.html",
         hero_image=find_image("hero"),
         services=content.SERVICES[:4],
+        values=content.VALUES,
+        feed=social_feed(),
     )
 
 
@@ -145,6 +269,7 @@ def galeria():
         gallery=gallery_images(),
         slots=content.GALLERY_SLOTS,
         maps_search=maps_search,
+        maps_embed_url=maps_embed(content.SITE["maps_embed_url"]),
     )
 
 

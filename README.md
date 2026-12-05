@@ -8,7 +8,15 @@ Sitio informativo hecho con Flask: inicio, quiénes somos, servicios, galería y
 python -m venv .venv
 source .venv/bin/activate        # En Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env             # opcional: tus datos para probar
 python app.py                    # http://localhost:5000
+```
+
+Pruebas automáticas:
+
+```bash
+pip install pytest
+python -m pytest
 ```
 
 ## Qué completar
@@ -19,12 +27,15 @@ Lo que falta aparece resaltado en amarillo en la página mientras `DRAFT_MODE=1`
    `RESIDENCE_NAME`, `RESIDENCE_CITY`, `RESIDENCE_ADDRESS`, `VISIT_HOURS`, `RESIDENCE_PHONE`, `RESIDENCE_EMAIL`.
 2. **WhatsApp**: `WHATSAPP_NUMBER` con lada de país y sin signos (ej. `5216621234567`). Con eso funcionan todos los botones.
 3. **App**: `APP_URL` con la dirección de Casc WebApp (`https://...`). Activa el botón "Acceso a la app".
-4. **Mapa**: en Google Maps, Compartir, Insertar un mapa, y copia solo el valor de `src="..."` en `MAPS_EMBED_URL`.
+4. **Mapa**: en Google Maps, Compartir, Insertar un mapa, y pega en `MAPS_EMBED_URL` el valor de `src="..."` (también acepta el `<iframe>` completo).
 5. **Textos**: servicios, quiénes somos y valores están en `content.py`. Los servicios son ejemplos: deja solo los que sean reales.
 6. **Fotos**:
    - Portada: guarda una foto vertical como `static/img/hero.jpg` (también sirve `.webp` o `.png`).
    - Galería: guarda las fotos en `static/img/gallery/`. El nombre del archivo es el pie de foto (`01-fachada.jpg` se muestra como "Fachada"; el número solo ordena). Conviene que pesen menos de 400 KB cada una.
-7. **Publicar sin aviso de borrador**: pon `DRAFT_MODE=0`. Mientras esté en 1, la página pide a los buscadores no indexarla.
+7. **Redes sociales**: `FACEBOOK_URL`, `INSTAGRAM_URL`, `TIKTOK_URL`, `YOUTUBE_URL` con el enlace de cada perfil. Aparecen como íconos en el pie y en la sección "Novedades" del inicio.
+   - Con `FACEBOOK_URL` (una página pública de Facebook) se muestra su muro, que se actualiza solo.
+   - En `INSTAGRAM_POSTS` pon hasta 6 enlaces de publicaciones (`https://www.instagram.com/p/...`) separados por comas. Instagram no deja mostrar el perfil completo sin conectar su API, así que estas se eligen a mano.
+8. **Publicar sin aviso de borrador**: pon `DRAFT_MODE=0`. Mientras esté en 1, la página pide a los buscadores no indexarla.
 
 ## Desplegar en Railway
 
@@ -45,4 +56,13 @@ templates/        páginas (Jinja)
 static/css/       estilos
 static/fonts/     tipografías (Young Serif y Atkinson Hyperlegible, licencia OFL)
 static/img/       fotos (hero.jpg y gallery/)
+static/js/        menú, animaciones al hacer scroll y visor de fotos
+tests/            pruebas automáticas (pytest)
 ```
+
+## Detalles del diseño
+
+- Las animaciones se apagan solas si el teléfono o la computadora tiene activado "reducir movimiento".
+- Sin JavaScript la página se ve completa: las animaciones, el menú plegable y el visor de fotos son extras.
+- Las fotos de la galería se abren en grande al tocarlas; en el celular se pasa de una a otra deslizando.
+- El botón flotante de WhatsApp aparece al bajar por la página (si hay `WHATSAPP_NUMBER`).
