@@ -16,8 +16,11 @@
       {% if gallery %}
         {% for item in gallery %}
         <li>
-          <figure>
-            {{ photo(item.src, item.caption) }}
+          <figure data-reveal>
+            <a class="zoom" href="{{ asset(item.src) }}" data-lightbox>
+              {{ photo(item.src, item.caption, alt="") }}
+              <span class="sr-only">Ver foto en grande: {{ item.caption }}</span>
+            </a>
             <figcaption>{{ item.caption }}</figcaption>
           </figure>
         </li>
@@ -25,7 +28,7 @@
       {% else %}
         {% for slot in slots %}
         <li>
-          <figure>
+          <figure data-reveal>
             {{ photo(none, slot) }}
           </figure>
         </li>
@@ -50,8 +53,8 @@
       </div>
     </div>
     <div>
-      {% if SITE.maps_embed_url %}
-      <iframe class="map" src="{{ SITE.maps_embed_url }}" title="Mapa con la ubicación de la residencia" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      {% if maps_embed_url %}
+      <iframe class="map" src="{{ maps_embed_url }}" title="Mapa con la ubicación de la residencia" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
       {% else %}
       <div class="map map-empty" role="img" aria-label="Mapa pendiente">
         <span>{{ "[Aquí va el mapa de Google. Configura MAPS_EMBED_URL.]"|pend }}</span>
@@ -60,4 +63,16 @@
     </div>
   </div>
 </section>
+
+{% if gallery %}
+<dialog class="lightbox" aria-label="Foto en grande">
+  <figure>
+    <img alt="">
+    <figcaption></figcaption>
+  </figure>
+  <button class="lb-btn lb-close" type="button" aria-label="Cerrar">&times;</button>
+  <button class="lb-btn lb-prev" type="button" aria-label="Foto anterior">&lsaquo;</button>
+  <button class="lb-btn lb-next" type="button" aria-label="Foto siguiente">&rsaquo;</button>
+</dialog>
+{% endif %}
 {% endblock %}

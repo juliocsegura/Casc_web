@@ -5,14 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page_title }} | {{ SITE.short_name }}, residencia para adultos mayores</title>
   <meta name="description" content="{% block description %}Residencia para adultos mayores con cuidado diario, acompañamiento y trato cercano para cada residente y su familia.{% endblock %}">
+  <meta name="theme-color" content="#1d3b3a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page_title }} | {{ SITE.short_name }}">
+  <meta property="og:description" content="Residencia para adultos mayores con cuidado diario y trato cercano.">
+  <meta property="og:locale" content="es_MX">
   {% if DRAFT_MODE %}<meta name="robots" content="noindex, nofollow">{% endif %}
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ asset('img/favicon.svg') }}">
   <link rel="preload" href="{{ url_for('static', filename='fonts/young-serif-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
-  <script src="{{ url_for('static', filename='js/site.js') }}"></script>
+  <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
+  <script src="{{ asset('js/site.js') }}"></script>
 </head>
 <body>
+  {% from "_macros.html" import wa_icon, social_icon with context %}
   <a class="skip" href="#contenido">Saltar al contenido</a>
 
   {% if DRAFT_MODE %}
@@ -27,7 +33,9 @@
         <svg class="brand-mark" viewBox="0 0 24 30" width="22" height="28" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 30V12a10 10 0 0 1 20 0v18z"/><circle cx="12" cy="14" r="4" fill="#F0B23C"/></svg>
         <span>{{ SITE.short_name }}</span>
       </a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="menu-lines" aria-hidden="true"></span>Menú
+      </button>
       <nav id="menu" class="nav" aria-label="Principal">
         <ul>
           {% for endpoint, label in NAV %}
@@ -43,17 +51,30 @@
     {% block content %}{% endblock %}
   </main>
 
+  {% if has_whatsapp and request.endpoint != 'contacto' %}
+  <a class="wa-fab" href="{{ wa('Hola, quisiera información sobre la residencia.') }}">
+    {{ wa_icon(26) }}<span class="wa-fab-label">Escríbenos</span><span class="sr-only"> por WhatsApp</span>
+  </a>
+  {% endif %}
+
   <footer class="site-footer">
     <div class="wrap footer-grid">
       <div>
         <p class="footer-brand">{{ SITE.short_name }}</p>
         <p>{{ SITE.full_name|pend }}</p>
         <p>{{ SITE.address|pend }}</p>
+        {% if social %}
+        <ul class="social-icons" aria-label="Redes sociales">
+          {% for item in social %}
+          <li><a href="{{ item.url }}" target="_blank" rel="noopener" aria-label="{{ item.label }} (se abre en otra pestaña)">{{ social_icon(item.key) }}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
       </div>
       <div>
         <h2 class="footer-title">Visitas y contacto</h2>
         <p>{{ SITE.visit_hours|pend }}</p>
-        <p>{{ contact_number|pend }}</p>
+        <p>{% if contact_tel %}<a href="{{ contact_tel }}">{{ contact_number }}</a>{% else %}{{ contact_number|pend }}{% endif %}</p>
         {% if SITE.email %}<p><a href="mailto:{{ SITE.email }}">{{ SITE.email }}</a></p>{% endif %}
       </div>
       <div>

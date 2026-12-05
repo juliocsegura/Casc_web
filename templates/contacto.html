@@ -17,7 +17,7 @@
       <dl class="info">
         <div>
           <dt>WhatsApp y teléfono</dt>
-          <dd>{{ contact_number|pend }}</dd>
+          <dd>{% if contact_tel %}<a href="{{ contact_tel }}">{{ contact_number }}</a>{% else %}{{ contact_number|pend }}{% endif %}</dd>
         </div>
         {% if SITE.email %}
         <div>

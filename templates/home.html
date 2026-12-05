@@ -1,55 +1,68 @@
 {% extends "base.html" %}
-{% from "_macros.html" import wa_button, photo, service_rows with context %}
+{% from "_macros.html" import wa_button, photo, service_rows, social_icon with context %}
 {% set page_title = "Inicio" %}
 
 {% block content %}
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <h1>Un lugar tranquilo para vivir bien y estar acompañado</h1>
-      <p class="lead">{{ SITE.full_name|pend }} es una residencia para adultos mayores en {{ SITE.city|pend }}. Cuidado diario y trato cercano, para cada residente y para su familia.</p>
-      <div class="actions">
+      <p class="eyebrow" data-reveal><span class="dot" aria-hidden="true"></span>Residencia para adultos mayores · {{ SITE.city|pend }}</p>
+      <h1 data-reveal>Un lugar tranquilo para vivir bien y estar <em>acompañado</em></h1>
+      <p class="lead" data-reveal>{{ SITE.full_name|pend }} es una residencia para adultos mayores en {{ SITE.city|pend }}. Cuidado diario y trato cercano, para cada residente y para su familia.</p>
+      <div class="actions" data-reveal>
         {{ wa_button("Escríbenos por WhatsApp", "Hola, quisiera información sobre la residencia.") }}
         <a class="btn btn-line" href="{{ url_for('servicios') }}">Ver servicios</a>
       </div>
     </div>
     <div class="hero-art">
       <div class="sun" aria-hidden="true"></div>
+      <div class="ring" aria-hidden="true"></div>
       {{ photo(hero_image, "Foto principal de la residencia", "arch", true) }}
     </div>
   </div>
 </section>
 
+{# Franja en movimiento con lo que nos define. La copia es solo visual. #}
+<div class="marquee" aria-hidden="true">
+  {% for copy in range(2) %}
+  <ul class="marquee-track">
+    {% for item in services + values %}
+    <li>{{ item.title }}</li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+</div>
+
 <section class="facts" aria-label="Datos de la residencia">
   <div class="wrap facts-grid">
-    <div class="fact">
+    <div class="fact" data-reveal>
       <h2 class="fact-title">Horario de visitas</h2>
       <p>{{ SITE.visit_hours|pend }}</p>
     </div>
-    <div class="fact">
+    <div class="fact" data-reveal>
       <h2 class="fact-title">Dónde estamos</h2>
       <p>{{ SITE.address|pend }}</p>
     </div>
-    <div class="fact">
+    <div class="fact" data-reveal>
       <h2 class="fact-title">Escríbenos o llámanos</h2>
-      <p>{{ contact_number|pend }}</p>
+      <p>{% if contact_tel %}<a href="{{ contact_tel }}">{{ contact_number }}</a>{% else %}{{ contact_number|pend }}{% endif %}</p>
     </div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <h2>Lo que hacemos cada día</h2>
       <p class="lead-sm">Esto es lo básico del cuidado en la residencia. Si necesitas algo más específico, pregúntanos.</p>
     </div>
     {{ service_rows(services) }}
-    <p class="more"><a href="{{ url_for('servicios') }}">Ver todos los servicios</a></p>
+    <p class="more"><a class="arrow-link" href="{{ url_for('servicios') }}">Ver todos los servicios</a></p>
   </div>
 </section>
 
 <section class="band band-sage">
-  <div class="wrap band-inner">
+  <div class="wrap band-inner" data-reveal>
     <div>
       <h2>Ven a conocer la residencia</h2>
       <p>Agenda una visita y recorre las instalaciones con nosotros. Resolvemos todas tus dudas con calma.</p>
@@ -61,8 +74,64 @@
   </div>
 </section>
 
+{% if feed.instagram or feed.facebook or social or DRAFT_MODE %}
+<section class="section feed" id="novedades" aria-labelledby="novedades-title">
+  <div class="wrap">
+    <div class="feed-head" data-reveal>
+      <div>
+        <h2 id="novedades-title">Novedades</h2>
+        <p class="lead-sm">Así se viven los días en la residencia: actividades, celebraciones y avisos para las familias.</p>
+      </div>
+      {% if social and not (feed.instagram or feed.facebook) %}
+      <ul class="social-pills">
+        {% for item in social %}
+        <li><a class="pill" href="{{ item.url }}" target="_blank" rel="noopener">{{ social_icon(item.key, 20) }}{{ item.label }}<span class="sr-only"> (se abre en otra pestaña)</span></a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+
+    {% if feed.instagram or feed.facebook %}
+    <div class="feed-grid{% if feed.facebook %} has-facebook{% endif %}">
+      {% if feed.facebook %}
+      <div class="feed-item feed-facebook" data-reveal>
+        <iframe src="{{ feed.facebook }}" title="Publicaciones recientes en Facebook" loading="lazy"></iframe>
+      </div>
+      {% endif %}
+      {% for post in feed.instagram %}
+      <div class="feed-item feed-instagram" data-reveal>
+        <iframe src="{{ post }}" title="Publicación de Instagram {{ loop.index }}" loading="lazy"></iframe>
+      </div>
+      {% endfor %}
+      {% if social %}
+      <div class="feed-item feed-follow" data-reveal>
+        <div>
+          <h3>Síguenos</h3>
+          <p>Compartimos fotos de las actividades, los cumpleaños y los avisos importantes para las familias.</p>
+        </div>
+        <ul class="social-pills">
+          {% for item in social %}
+          <li><a class="pill" href="{{ item.url }}" target="_blank" rel="noopener">{{ social_icon(item.key, 20) }}{{ item.label }}<span class="sr-only"> (se abre en otra pestaña)</span></a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+    {% elif DRAFT_MODE %}
+    <div class="feed-grid">
+      {% for label in ["Publicación de Facebook", "Publicación de Instagram", "Publicación de Instagram"] %}
+      <div class="feed-item feed-empty" data-reveal>
+        <span>{{ ("[" ~ label ~ ". Configura FACEBOOK_URL o INSTAGRAM_POSTS.]")|pend }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
 <section class="band band-ink">
-  <div class="wrap band-inner">
+  <div class="wrap band-inner" data-reveal>
     <div>
       <h2>¿Eres parte del personal de {{ SITE.short_name }}?</h2>
       <p>Entra a la app para registrar signos vitales, visitas e inventario.</p>
