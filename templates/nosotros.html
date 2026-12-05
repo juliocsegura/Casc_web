@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import wa_button with context %}
+{% set page_title = "Quiénes somos" %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <h1>Quiénes somos</h1>
+    {% for paragraph in intro %}
+    <p class="lead">{{ paragraph|pend }}</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Cómo trabajamos</h2>
+    </div>
+    <ul class="rows">
+      {% for value in values %}
+      <li class="row">
+        <h3>{{ value.title }}</h3>
+        <p>{{ value.text|pend }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="band band-sage">
+  <div class="wrap band-inner">
+    <div>
+      <h2>Conversemos</h2>
+      <p>Cuéntanos qué necesita tu familiar y te explicamos cómo podemos ayudar.</p>
+    </div>
+    <div class="actions">
+      {{ wa_button("Escríbenos por WhatsApp", "Hola, quisiera conocer más sobre la residencia.") }}
+    </div>
+  </div>
+</section>
+{% endblock %}

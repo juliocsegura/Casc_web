@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import wa_button, service_rows with context %}
+{% set page_title = "Servicios" %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <h1>Servicios</h1>
+    <p class="lead">Así cuidamos a cada residente, todos los días.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    {{ service_rows(services) }}
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap narrow">
+    <h2>Costos y qué incluye</h2>
+    <p>{{ "[Explica aquí qué incluye la mensualidad y qué servicios se cobran aparte. Si prefieres no publicar precios, invita a preguntar por WhatsApp.]"|pend }}</p>
+    <div class="actions">
+      {{ wa_button("Preguntar por costos", "Hola, quisiera información sobre los costos de la residencia.") }}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import wa_button with context %}
+{% set page_title = "Acceso a la app" %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <h1>Acceso a la app</h1>
+    <p class="lead">Casc WebApp es donde el personal registra los signos vitales, las visitas y el inventario de la residencia.</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap narrow">
+    {% if SITE.app_url %}
+    <a class="btn btn-ink btn-big" href="{{ SITE.app_url }}" target="_blank" rel="noopener">Entrar a Casc WebApp<span class="sr-only"> (se abre en otra pestaña)</span></a>
+    {% else %}
+    <span class="btn btn-ink btn-big" aria-disabled="true">Entrar a Casc WebApp</span>
+    <p class="hint">{{ "[Falta configurar la dirección de la app: variable APP_URL.]"|pend }}</p>
+    {% endif %}
+
+    <h2 class="small-title">¿Problemas para entrar?</h2>
+    <p>Si olvidaste tu contraseña o no tienes usuario, avisa a la administración y te ayudan.</p>
+    <div class="actions">
+      {{ wa_button("Escribir a la administración", "Hola, necesito ayuda con mi acceso a la app.", "btn btn-line") }}
+    </div>
+  </div>
+</section>
+{% endblock %}

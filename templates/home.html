@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import wa_button, photo, service_rows with context %}
+{% set page_title = "Inicio" %}
+
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Un lugar tranquilo para vivir bien y estar acompañado</h1>
+      <p class="lead">{{ SITE.full_name|pend }} es una residencia para adultos mayores en {{ SITE.city|pend }}. Cuidado diario y trato cercano, para cada residente y para su familia.</p>
+      <div class="actions">
+        {{ wa_button("Escríbenos por WhatsApp", "Hola, quisiera información sobre la residencia.") }}
+        <a class="btn btn-line" href="{{ url_for('servicios') }}">Ver servicios</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="sun" aria-hidden="true"></div>
+      {{ photo(hero_image, "Foto principal de la residencia", "arch", true) }}
+    </div>
+  </div>
+</section>
+
+<section class="facts" aria-label="Datos de la residencia">
+  <div class="wrap facts-grid">
+    <div class="fact">
+      <h2 class="fact-title">Horario de visitas</h2>
+      <p>{{ SITE.visit_hours|pend }}</p>
+    </div>
+    <div class="fact">
+      <h2 class="fact-title">Dónde estamos</h2>
+      <p>{{ SITE.address|pend }}</p>
+    </div>
+    <div class="fact">
+      <h2 class="fact-title">Escríbenos o llámanos</h2>
+      <p>{{ contact_number|pend }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Lo que hacemos cada día</h2>
+      <p class="lead-sm">Esto es lo básico del cuidado en la residencia. Si necesitas algo más específico, pregúntanos.</p>
+    </div>
+    {{ service_rows(services) }}
+    <p class="more"><a href="{{ url_for('servicios') }}">Ver todos los servicios</a></p>
+  </div>
+</section>
+
+<section class="band band-sage">
+  <div class="wrap band-inner">
+    <div>
+      <h2>Ven a conocer la residencia</h2>
+      <p>Agenda una visita y recorre las instalaciones con nosotros. Resolvemos todas tus dudas con calma.</p>
+    </div>
+    <div class="actions">
+      {{ wa_button("Agendar una visita", "Hola, quisiera agendar una visita a la residencia.") }}
+      <a class="btn btn-line" href="{{ url_for('galeria') }}">Ver fotos y ubicación</a>
+    </div>
+  </div>
+</section>
+
+<section class="band band-ink">
+  <div class="wrap band-inner">
+    <div>
+      <h2>¿Eres parte del personal de {{ SITE.short_name }}?</h2>
+      <p>Entra a la app para registrar signos vitales, visitas e inventario.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-sun" href="{{ app_href }}"{% if app_external %} target="_blank" rel="noopener"{% endif %}>Acceso a la app{% if app_external %}<span class="sr-only"> (se abre en otra pestaña)</span>{% endif %}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

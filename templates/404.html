@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% set page_title = "Página no encontrada" %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <h1>No encontramos esa página</h1>
+    <p class="lead">Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+    <div class="actions">
+      <a class="btn btn-ink" href="{{ url_for('home') }}">Ir al inicio</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

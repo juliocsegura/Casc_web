@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import wa_button, photo with context %}
+{% set page_title = "Galería y ubicación" %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <h1>Galería y ubicación</h1>
+    <p class="lead">Conoce los espacios donde viven los residentes y cómo llegar a visitarnos.</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap">
+    <ul class="gallery">
+      {% if gallery %}
+        {% for item in gallery %}
+        <li>
+          <figure>
+            {{ photo(item.src, item.caption) }}
+            <figcaption>{{ item.caption }}</figcaption>
+          </figure>
+        </li>
+        {% endfor %}
+      {% else %}
+        {% for slot in slots %}
+        <li>
+          <figure>
+            {{ photo(none, slot) }}
+          </figure>
+        </li>
+        {% endfor %}
+      {% endif %}
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap location">
+    <div>
+      <h2>Dónde estamos</h2>
+      <p>{{ SITE.address|pend }}</p>
+      <h3 class="small-title">Horario de visitas</h3>
+      <p>{{ SITE.visit_hours|pend }}</p>
+      <div class="actions">
+        {% if maps_search %}
+        <a class="btn btn-ink" href="{{ maps_search }}" target="_blank" rel="noopener">Abrir en Google Maps<span class="sr-only"> (se abre en otra pestaña)</span></a>
+        {% endif %}
+        {{ wa_button("Pedir indicaciones", "Hola, quisiera indicaciones para llegar a la residencia.", "btn btn-sun") }}
+      </div>
+    </div>
+    <div>
+      {% if SITE.maps_embed_url %}
+      <iframe class="map" src="{{ SITE.maps_embed_url }}" title="Mapa con la ubicación de la residencia" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      {% else %}
+      <div class="map map-empty" role="img" aria-label="Mapa pendiente">
+        <span>{{ "[Aquí va el mapa de Google. Configura MAPS_EMBED_URL.]"|pend }}</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

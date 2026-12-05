@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import wa_button with context %}
+{% set page_title = "Contacto" %}
+
+{% block content %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <h1>Contacto</h1>
+    <p class="lead">Escríbenos y te respondemos lo antes posible. La forma más rápida es WhatsApp.</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap contact-grid">
+    <div class="contact-info">
+      <h2>Datos de contacto</h2>
+      <dl class="info">
+        <div>
+          <dt>WhatsApp y teléfono</dt>
+          <dd>{{ contact_number|pend }}</dd>
+        </div>
+        {% if SITE.email %}
+        <div>
+          <dt>Correo</dt>
+          <dd><a href="mailto:{{ SITE.email }}">{{ SITE.email }}</a></dd>
+        </div>
+        {% endif %}
+        <div>
+          <dt>Horario de visitas</dt>
+          <dd>{{ SITE.visit_hours|pend }}</dd>
+        </div>
+        <div>
+          <dt>Dirección</dt>
+          <dd>{{ SITE.address|pend }}</dd>
+        </div>
+      </dl>
+      <div class="actions">
+        {{ wa_button("Abrir WhatsApp", "Hola, quisiera información sobre la residencia.") }}
+      </div>
+    </div>
+
+    <form class="form" method="post" action="{{ url_for('contacto') }}" novalidate>
+      <h2>O déjanos tu mensaje</h2>
+      <p class="hint">Al enviarlo se abre WhatsApp con tu mensaje listo. No guardamos tus datos en esta página.</p>
+
+      {% if errors.general %}
+      <p class="error-box" role="alert">{{ errors.general }}</p>
+      {% elif errors %}
+      <p class="error-box" role="alert">Revisa los campos marcados.</p>
+      {% endif %}
+
+      <div class="field">
+        <label for="nombre">Tu nombre</label>
+        <input id="nombre" name="nombre" type="text" maxlength="80" autocomplete="name" value="{{ form.nombre }}" required{% if errors.nombre %} aria-invalid="true" aria-describedby="err-nombre"{% endif %}>
+        {% if errors.nombre %}<p class="error" id="err-nombre">{{ errors.nombre }}</p>{% endif %}
+      </div>
+
+      <fieldset class="field"{% if errors.relacion %} aria-describedby="err-relacion"{% endif %}>
+        <legend>¿Cuál es el motivo?</legend>
+        {% for option in relaciones %}
+        <label class="choice">
+          <input type="radio" name="relacion" value="{{ option }}"{% if form.relacion == option %} checked{% endif %} required>
+          <span>{{ option }}</span>
+        </label>
+        {% endfor %}
+        {% if errors.relacion %}<p class="error" id="err-relacion">{{ errors.relacion }}</p>{% endif %}
+      </fieldset>
+
+      <div class="field">
+        <label for="mensaje">Tu mensaje</label>
+        <textarea id="mensaje" name="mensaje" rows="5" maxlength="800" required{% if errors.mensaje %} aria-invalid="true" aria-describedby="err-mensaje"{% endif %}>{{ form.mensaje }}</textarea>
+        {% if errors.mensaje %}<p class="error" id="err-mensaje">{{ errors.mensaje }}</p>{% endif %}
+      </div>
+
+      <button class="btn btn-ink" type="submit">Enviar por WhatsApp</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
