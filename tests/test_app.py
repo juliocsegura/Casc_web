@@ -77,3 +77,16 @@ def test_social_helpers():
         "https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fcasc"
     )
     assert site.facebook_timeline("https://ejemplo.com") is None
+
+
+def test_icon_helper():
+    svg = site.icon("whatsapp", 20)
+    assert svg.startswith('<svg class="icon"') and 'aria-hidden="true"' in svg
+    assert 'width="20"' in svg
+    assert site.icon("no-existe") == ""
+    assert site.icon("../app") == ""
+
+
+def test_every_service_icon_exists():
+    for service in content.SERVICES:
+        assert site.icon(service["icon"]), service["title"]

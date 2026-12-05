@@ -18,7 +18,8 @@ def env(name, default=""):
 # Datos de la residencia
 # ---------------------------------------------------------------------------
 SITE = {
-    "short_name": "CASC",
+    # Nombre corto que se ve en el logo, el título de la pestaña y los textos.
+    "short_name": env("RESIDENCE_SHORT_NAME", "Casa Centenario"),
     "full_name": env("RESIDENCE_NAME", "[Nombre completo de la residencia]"),
     "city": env("RESIDENCE_CITY", "[Ciudad]"),
     "address": env("RESIDENCE_ADDRESS", "[Dirección de la residencia]"),
@@ -45,35 +46,43 @@ NAV = [
 
 # ---------------------------------------------------------------------------
 # Servicios (EJEMPLO: confirma que cada uno sea real antes de publicar)
+# "icon" es el nombre de un archivo de static/icons (Bootstrap Icons, los mismos
+# de Casc WebApp). Para agregar otro, copia su .svg de icons.getbootstrap.com.
 # ---------------------------------------------------------------------------
 SERVICES = [
     {
         "title": "Cuidado diario",
+        "icon": "person-heart",
         "text": "Apoyo con el aseo, el vestido y el desplazamiento dentro de la "
         "residencia, según lo que necesite cada persona.",
     },
     {
         "title": "Medicamentos",
+        "icon": "capsule",
         "text": "Los medicamentos de cada residente se preparan en pastilleros "
         "semanales y se registra lo que se administra.",
     },
     {
         "title": "Signos vitales",
+        "icon": "heart-pulse",
         "text": "Registramos de forma periódica los signos vitales de cada "
         "residente, para detectar a tiempo cualquier cambio.",
     },
     {
         "title": "Alimentación",
+        "icon": "cup-hot",
         "text": "Comidas preparadas en la residencia, ajustadas a las "
         "indicaciones de cada persona.",
     },
     {
         "title": "Actividades y compañía",
+        "icon": "people",
         "text": "[Describe aquí las actividades que hacen los residentes: "
         "convivencia, ejercicio, música, manualidades, etc.]",
     },
     {
         "title": "Visitas de la familia",
+        "icon": "house-heart",
         "text": "Las familias pueden visitar en horarios definidos y agendar su "
         "visita con anticipación.",
     },

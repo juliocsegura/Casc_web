@@ -16,21 +16,21 @@
       <h2>Datos de contacto</h2>
       <dl class="info">
         <div>
-          <dt>WhatsApp y teléfono</dt>
+          <dt>{{ icon("telephone", 18) }}WhatsApp y teléfono</dt>
           <dd>{% if contact_tel %}<a href="{{ contact_tel }}">{{ contact_number }}</a>{% else %}{{ contact_number|pend }}{% endif %}</dd>
         </div>
         {% if SITE.email %}
         <div>
-          <dt>Correo</dt>
+          <dt>{{ icon("envelope", 18) }}Correo</dt>
           <dd><a href="mailto:{{ SITE.email }}">{{ SITE.email }}</a></dd>
         </div>
         {% endif %}
         <div>
-          <dt>Horario de visitas</dt>
+          <dt>{{ icon("clock", 18) }}Horario de visitas</dt>
           <dd>{{ SITE.visit_hours|pend }}</dd>
         </div>
         <div>
-          <dt>Dirección</dt>
+          <dt>{{ icon("geo-alt", 18) }}Dirección</dt>
           <dd>{{ SITE.address|pend }}</dd>
         </div>
       </dl>
