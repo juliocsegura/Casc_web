@@ -2,6 +2,7 @@
 
 import os
 import re
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
@@ -22,6 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 STATIC_IMG = STATIC_DIR / "img"
 GALLERY_DIR = STATIC_IMG / "gallery"
+ICONS_DIR = STATIC_DIR / "icons"
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".avif")
 
 # Mientras DRAFT_MODE esté activo se muestra el aviso de borrador y se pide
@@ -171,6 +173,33 @@ def gallery_images():
     return items
 
 
+@lru_cache(maxsize=None)
+def _icon_svg(name):
+    path = ICONS_DIR / f"{name}.svg"
+    if not re.fullmatch(r"[a-z0-9-]+", name) or not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8").strip()
+
+
+def icon(name, size=22, cls=""):
+    """Ícono de Bootstrap Icons (los mismos que usa Casc WebApp) en línea,
+    decorativo y del color del texto."""
+    svg = _icon_svg(name)
+    if not svg:
+        return Markup("")
+    classes = f"icon {cls}".strip()
+    svg = re.sub(
+        r"<svg[^>]*?(viewBox=\"[^\"]+\")[^>]*>",
+        lambda m: (
+            f'<svg class="{classes}" {m.group(1)} width="{size}" height="{size}" '
+            'fill="currentColor" aria-hidden="true" focusable="false">'
+        ),
+        svg,
+        count=1,
+    )
+    return Markup(svg)
+
+
 def asset(filename):
     """URL de un archivo estático con versión, para que el navegador no use
     una copia vieja después de publicar cambios."""
@@ -199,6 +228,7 @@ def inject_globals():
         "DRAFT_MODE": DRAFT_MODE,
         "wa": whatsapp_link,
         "asset": asset,
+        "icon": icon,
         "has_whatsapp": bool(whatsapp_number()),
         "app_url": app_url,
         "app_href": app_url or url_for("acceso"),

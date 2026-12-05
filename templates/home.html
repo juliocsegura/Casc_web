@@ -36,15 +36,15 @@
 <section class="facts" aria-label="Datos de la residencia">
   <div class="wrap facts-grid">
     <div class="fact" data-reveal>
-      <h2 class="fact-title">Horario de visitas</h2>
+      <h2 class="fact-title">{{ icon("clock", 18) }}Horario de visitas</h2>
       <p>{{ SITE.visit_hours|pend }}</p>
     </div>
     <div class="fact" data-reveal>
-      <h2 class="fact-title">Dónde estamos</h2>
+      <h2 class="fact-title">{{ icon("geo-alt", 18) }}Dónde estamos</h2>
       <p>{{ SITE.address|pend }}</p>
     </div>
     <div class="fact" data-reveal>
-      <h2 class="fact-title">Escríbenos o llámanos</h2>
+      <h2 class="fact-title">{{ icon("telephone", 18) }}Escríbenos o llámanos</h2>
       <p>{% if contact_tel %}<a href="{{ contact_tel }}">{{ contact_number }}</a>{% else %}{{ contact_number|pend }}{% endif %}</p>
     </div>
   </div>
@@ -57,7 +57,7 @@
       <p class="lead-sm">Esto es lo básico del cuidado en la residencia. Si necesitas algo más específico, pregúntanos.</p>
     </div>
     {{ service_rows(services) }}
-    <p class="more"><a class="arrow-link" href="{{ url_for('servicios') }}">Ver todos los servicios</a></p>
+    <p class="more"><a class="arrow-link" href="{{ url_for('servicios') }}">Ver todos los servicios{{ icon("arrow-right", 18) }}</a></p>
   </div>
 </section>
 

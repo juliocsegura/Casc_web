@@ -42,6 +42,7 @@
   --sun: #f0b23c;
   --sun-deep: #e3a22a;
   --bouga: #b03a6b;
+  --logo: #dbaa5d; /* dorado del logo de Casa Centenario */
   --line: rgba(29, 59, 58, 0.22);
 
   --serif: "Young Serif", Georgia, "Times New Roman", serif;
@@ -78,6 +79,12 @@ body {
   line-height: 1.6;
   color: var(--ink);
   background: var(--paper);
+}
+
+/* Íconos de Bootstrap Icons (los mismos de Casc WebApp). */
+.icon {
+  flex: none;
+  vertical-align: -0.15em;
 }
 
 img {
@@ -292,14 +299,65 @@ a:hover {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  font-family: var(--serif);
-  font-size: 1.75rem;
+  gap: 0.75rem;
   color: var(--ink);
   text-decoration: none;
 }
-.brand:hover {
+
+.brand-mark {
+  width: 3.1rem;
+  height: auto;
+  color: var(--logo);
+  stroke-width: 20;
+  transition: transform 0.3s var(--ease);
+}
+
+.brand:hover .brand-mark {
+  transform: translateY(-2px);
+}
+
+/* Igual que el logo: letras mayúsculas, delgadas y espaciadas. */
+.brand-name {
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.brand:hover .brand-name {
   color: var(--bouga);
+}
+
+@media (max-width: 30rem) {
+  .brand {
+    gap: 0.55rem;
+  }
+  .brand-mark {
+    width: 2.4rem;
+  }
+  .brand-name {
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* En teléfonos angostos el botón queda solo con las tres rayas. */
+@media (max-width: 26rem) {
+  .js .menu-btn {
+    width: 2.9rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .menu-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .nav {
@@ -699,6 +757,18 @@ h1 em {
   font-weight: 700;
 }
 
+.fact-title,
+.info dt {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fact-title .icon,
+.info dt .icon {
+  color: var(--bouga);
+}
+
 .fact-title {
   font-family: var(--sans);
   font-size: 1rem;
@@ -797,6 +867,32 @@ h1 em {
   transition: transform 0.25s var(--ease);
 }
 
+.row-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--sage);
+  color: var(--ink);
+  transition: background-color 0.25s, transform 0.25s var(--ease);
+}
+
+.row:hover .row-icon {
+  background: var(--sun);
+  transform: rotate(-8deg);
+}
+
+.row h3 {
+  align-items: center;
+}
+
+/* Con ícono no hace falta el número. */
+.row h3:has(.row-icon)::before {
+  display: none;
+}
+
 .row h3::before {
   content: counter(row, decimal-leading-zero);
   font-family: var(--sans);
@@ -809,13 +905,17 @@ h1 em {
   transform: translateX(0.35rem);
 }
 
-.arrow-link::after {
-  content: " →";
-  display: inline-block;
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.arrow-link .icon {
   transition: transform 0.2s var(--ease);
 }
 
-.arrow-link:hover::after {
+.arrow-link:hover .icon {
   transform: translateX(0.3rem);
 }
 
@@ -1313,9 +1413,21 @@ h1 em {
 }
 
 .footer-brand {
-  font-family: var(--serif);
-  font-size: 1.75rem;
-  margin-bottom: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 1rem !important;
+  font-size: 1.2rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.footer-mark {
+  width: 5rem;
+  height: auto;
+  color: var(--logo);
+  stroke-width: 14;
 }
 
 .footer-title {

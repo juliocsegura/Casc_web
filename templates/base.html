@@ -11,14 +11,17 @@
   <meta property="og:description" content="Residencia para adultos mayores con cuidado diario y trato cercano.">
   <meta property="og:locale" content="es_MX">
   {% if DRAFT_MODE %}<meta name="robots" content="noindex, nofollow">{% endif %}
-  <link rel="icon" type="image/svg+xml" href="{{ asset('img/favicon.svg') }}">
+  <meta property="og:image" content="{{ url_for('static', filename='img/logo/logo-casc.png', _external=True) }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('img/logo/favicon-32.png') }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('img/logo/favicon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ asset('img/logo/apple-touch-icon.png') }}">
   <link rel="preload" href="{{ url_for('static', filename='fonts/young-serif-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
   <script src="{{ asset('js/site.js') }}"></script>
 </head>
 <body>
-  {% from "_macros.html" import wa_icon, social_icon with context %}
+  {% from "_macros.html" import wa_icon, social_icon, house_mark with context %}
   <a class="skip" href="#contenido">Saltar al contenido</a>
 
   {% if DRAFT_MODE %}
@@ -30,11 +33,11 @@
   <header class="site-header">
     <div class="wrap bar">
       <a class="brand" href="{{ url_for('home') }}" aria-label="{{ SITE.short_name }}, ir al inicio">
-        <svg class="brand-mark" viewBox="0 0 24 30" width="22" height="28" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 30V12a10 10 0 0 1 20 0v18z"/><circle cx="12" cy="14" r="4" fill="#F0B23C"/></svg>
-        <span>{{ SITE.short_name }}</span>
+        {{ house_mark() }}
+        <span class="brand-name">{{ SITE.short_name }}</span>
       </a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
-        <span class="menu-lines" aria-hidden="true"></span>Menú
+        <span class="menu-lines" aria-hidden="true"></span><span class="menu-text">Menú</span>
       </button>
       <nav id="menu" class="nav" aria-label="Principal">
         <ul>
@@ -60,7 +63,7 @@
   <footer class="site-footer">
     <div class="wrap footer-grid">
       <div>
-        <p class="footer-brand">{{ SITE.short_name }}</p>
+        <p class="footer-brand">{{ house_mark("footer-mark") }}<span>{{ SITE.short_name }}</span></p>
         <p>{{ SITE.full_name|pend }}</p>
         <p>{{ SITE.address|pend }}</p>
         {% if social %}

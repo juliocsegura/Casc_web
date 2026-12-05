@@ -1,4 +1,4 @@
-# Página web de la residencia CASC
+# Página web de la residencia CASC (Casa Centenario)
 
 Sitio informativo hecho con Flask: inicio, quiénes somos, servicios, galería y ubicación, contacto y un acceso a la app (Casc WebApp). No tiene base de datos: el formulario de contacto abre WhatsApp con el mensaje ya escrito y no guarda datos.
 
@@ -24,7 +24,7 @@ python -m pytest
 Lo que falta aparece resaltado en amarillo en la página mientras `DRAFT_MODE=1`.
 
 1. **Datos de contacto**: en Railway (Variables) o en `content.py`. Están en `.env.example`:
-   `RESIDENCE_NAME`, `RESIDENCE_CITY`, `RESIDENCE_ADDRESS`, `VISIT_HOURS`, `RESIDENCE_PHONE`, `RESIDENCE_EMAIL`.
+   `RESIDENCE_SHORT_NAME` (por defecto "Casa Centenario"), `RESIDENCE_NAME`, `RESIDENCE_CITY`, `RESIDENCE_ADDRESS`, `VISIT_HOURS`, `RESIDENCE_PHONE`, `RESIDENCE_EMAIL`.
 2. **WhatsApp**: `WHATSAPP_NUMBER` con lada de país y sin signos (ej. `5216621234567`). Con eso funcionan todos los botones.
 3. **App**: `APP_URL` con la dirección de Casc WebApp (`https://...`). Activa el botón "Acceso a la app".
 4. **Mapa**: en Google Maps, Compartir, Insertar un mapa, y pega en `MAPS_EMBED_URL` el valor de `src="..."` (también acepta el `<iframe>` completo).
@@ -55,12 +55,17 @@ content.py        textos y datos editables
 templates/        páginas (Jinja)
 static/css/       estilos
 static/fonts/     tipografías (Young Serif y Atkinson Hyperlegible, licencia OFL)
+static/icons/     íconos SVG de Bootstrap Icons 1.11.3 (los mismos de Casc WebApp, licencia MIT)
+static/img/logo/  logo y favicons de Casa Centenario (copiados de Casc WebApp)
 static/img/       fotos (hero.jpg y gallery/)
 static/js/        menú, animaciones al hacer scroll y visor de fotos
 tests/            pruebas automáticas (pytest)
 ```
 
 ## Detalles del diseño
+
+- La identidad viene de Casc WebApp: la casita dorada del logo (redibujada en vector para que se vea nítida a cualquier tamaño), los favicons y los íconos de Bootstrap Icons.
+- Para usar otro ícono, copia su `.svg` de [icons.getbootstrap.com](https://icons.getbootstrap.com) (versión 1.11.3) a `static/icons/` y úsalo con `{{ icon("nombre") }}` o en el campo `icon` de los servicios en `content.py`.
 
 - Las animaciones se apagan solas si el teléfono o la computadora tiene activado "reducir movimiento".
 - Sin JavaScript la página se ve completa: las animaciones, el menú plegable y el visor de fotos son extras.
